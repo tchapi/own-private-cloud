@@ -47,7 +47,7 @@ services:
       bookmarks_network:
       maps_network:
       mail_network:
-        ipv4_address: 172.100.0.2 # Fixed, so the webmail can trust it to set Remote-User
+        ipv4_address: 10.100.0.2 # Fixed, so the webmail can trust it to set Remote-User
       git_network:
       notes_network:
     ports:
@@ -354,7 +354,7 @@ services:
     environment:
       TZ: ${TIMEZONE}
       APP_SECRET: ${WEBMAIL_APP_SECRET}
-      TRUSTED_PROXIES: 172.100.0.2 # Traefik, on mail_network
+      TRUSTED_PROXIES: 10.100.0.2 # Traefik, on mail_network
       LOGOUT_URL: https://${AUTH_DOMAIN}/logout
       IMAP_HOST: ${MAIL_DOMAIN}
       IMAP_PORT: 143
@@ -522,8 +522,8 @@ networks:
       com.docker.network.bridge.enable_ip_masquerade: "false"
     ipam:
       config:
-        - subnet: "172.100.0.0/16"
-          ip_range: "172.100.1.0/24" # Dynamic IPs only, so they never take Traefik's fixed one
+        - subnet: "10.100.0.0/16"
+          ip_range: "10.100.1.0/24" # Dynamic IPs only, so they never take Traefik's fixed one
   maps_network: ~
   git_network: ~
   notes_network: ~
