@@ -1,0 +1,54 @@
+###############################################################
+#               FileBrowser Quantum configuration             #
+###############################################################
+# Reference: https://filebrowserquantum.com/en/docs/configuration/configuration-overview/
+
+server:
+  disableUpdateCheck: true # No outbound calls
+  sources:
+    - path: /srv
+      name: Files
+      config:
+        defaultEnabled: true # The user gets this source right away
+        # ... with full rights on it (the built-in default is read-only)
+        defaultPermissions:
+          view: true
+          download: true
+          create: true
+          modify: true
+          delete: true
+
+auth:
+  methods:
+    # No login / password here: Authelia sits in front (forward-auth in Traefik)
+    password:
+      enabled: false
+    # The username in the header is trusted blindly: the container must only
+    # ever be reachable through Traefik (cloud_network), never have a published port.
+    proxy:
+      enabled: true
+      header: Remote-User
+      groupsClaim: Remote-Groups # Header name, despite the option name
+      # No adminGroup on purpose: nobody is admin, so there is no user management at all.
+      # Authelia only lets the main user through (see its access_control), this is a second lock.
+      userGroups:
+        - admins
+      logoutRedirectUrl: https://$AUTH_DOMAIN/logout
+
+http:
+  port: 80
+  disableWebDAV: true # Would be a second, basic-auth door next to Authelia
+  externalUrl: https://$CLOUD_DOMAIN # Used to build the share links
+  # Traefik is the only other container on cloud_network, whatever subnet Docker picks for it
+  trustProxyHeaders: true
+  trustedProxies:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+
+# Applied to the user when it is created (first visit through Authelia)
+userDefaults:
+  account:
+    permissions:
+      share: true # Share links (/public/...) are the only part reachable without Authelia
+      api: false  # No long-lived API tokens

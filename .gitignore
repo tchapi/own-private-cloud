@@ -18,3 +18,5 @@ configurations/mails/config/user-patches.sh
 
 configurations/authelia/configuration.yml
 configurations/authelia/users_database.yml
+
+configurations/filebrowser/config.yaml

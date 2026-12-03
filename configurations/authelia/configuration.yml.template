@@ -18,6 +18,20 @@ authentication_backend:
 
 access_control:
   default_policy: one_factor
+  rules:
+    # FileBrowser share links (/public/...) are reachable without logging in.
+    # Must stay above the other rules, the first match wins.
+    - domain: $CLOUD_DOMAIN
+      resources:
+        - '^/public/'
+      policy: bypass
+    # FileBrowser creates an account for whoever gets through: only let the main user in
+    # (MAIL_PRINCIPAL_USER is also the Authelia login, see users_database.yml.template)
+    - domain: $CLOUD_DOMAIN
+      subject: 'user:$MAIL_PRINCIPAL_USER'
+      policy: one_factor
+    - domain: $CLOUD_DOMAIN
+      policy: deny
 
 session:
   secret: $OIDC_SESSION_SECRET

@@ -29,6 +29,9 @@ expandVars ./configurations/mails/config/user-patches.sh.template ./configuratio
 expandVars ./configurations/authelia/configuration.yml.template ./configurations/authelia/configuration.yml
 expandVars ./configurations/authelia/users_database.yml.template ./configurations/authelia/users_database.yml
 
+# Filebrowser
+expandVars ./configurations/filebrowser/config.yaml.template ./configurations/filebrowser/config.yaml
+
 # Create 1024 DKIM key
 if [ ! -f ./configurations/mails/config/rspamd/dkim/rsa-1024-${DKIM_SELECTOR}-${TOP_DOMAIN}.private.txt ]; then
   echo "### Generating DKIM keys"

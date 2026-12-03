@@ -1,0 +1,8 @@
+# https://hub.docker.com/r/gtstef/filebrowser/tags
+FROM gtstef/filebrowser:2.1.0-stable
+
+LABEL maintainer="tchap@tchap.me"
+
+# Configuration — kept out of ./data, which is the volume holding the database
+COPY --chown=filebrowser:1000 configurations/filebrowser/config.yaml /home/filebrowser/config.yaml
+ENV FILEBROWSER_CONFIG="/home/filebrowser/config.yaml"
