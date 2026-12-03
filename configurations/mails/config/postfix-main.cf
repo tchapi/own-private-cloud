@@ -1,3 +1,9 @@
 transport_maps = hash:/etc/postfix/transport
 
 recipient_delimiter = +-
+
+# Let OpenSSL (>= 3.5) choose the TLS key exchange groups, so that the post-quantum
+# hybrid X25519MLKEM768 is negotiated. Postfix < 3.11 otherwise pins a classical-only list.
+# Both parameters must be empty for this to apply.
+tls_eecdh_auto_curves =
+tls_ffdhe_auto_groups =

@@ -333,7 +333,7 @@ services:
           - ${MAIL_DOMAIN}
     ports:
       - "${MAIL_HOST_IP}:25:25"   # SMTP  (explicit TLS => STARTTLS)
-      - "${MAIL_HOST_IP}:143:143" # IMAP4 (explicit TLS => STARTTLS)
+      # - "${MAIL_HOST_IP}:143:143" # IMAP4 (explicit TLS => STARTTLS) - not published: only the webmail uses 143, over mail_network
       - "${MAIL_HOST_IP}:465:465" # ESMTP (implicit TLS)
       - "${MAIL_HOST_IP}:587:587" # ESMTP (explicit TLS => STARTTLS)
       - "${MAIL_HOST_IP}:993:993" # IMAP4 (implicit TLS)

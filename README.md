@@ -148,9 +148,9 @@ These files resides in `configurations/gitea`; copy the `public` and `templates`
 
 ## And finally, create a rule so that all the traffic of mail containers (SMTPD mainly) goes out by the `MAIL_HOST_IP` defined in your `.env` file
 
-    ./scripts/mail/create-iptables-rule.sh
+Install the `scripts/mail/mail-snat.service` unit on the Docker host, as described in [Specific mail IP address](#specific-mail-ip-address): it adds the rule immediately and again at every boot.
 
-> ⚠️ WARNING ⚠️ : On Debian Buster (10), `iptables` now uses `nft` under the hood, and it just **doesn't work** in this case. You need to select the legacy iptables via `update-alternatives --config iptables` first, restart the Docker engine, and recreate the networks (_so that the rules are re-applied_) before playing the script above. See for instance https://github.com/docker-mailserver/docker-mailserver/issues/1356.
+> ⚠️ WARNING ⚠️ : On Debian Buster (10), `iptables` now uses `nft` under the hood, and it just **doesn't work** in this case. You need to select the legacy iptables via `update-alternatives --config iptables` first, restart the Docker engine, and recreate the networks (_so that the rules are re-applied_) before adding the rule. See for instance https://github.com/docker-mailserver/docker-mailserver/issues/1356.
 
 # Automatic backups
 
