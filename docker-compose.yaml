@@ -199,25 +199,32 @@ services:
       <<: *healthcheck-defaults
       test: curl --fail http://localhost:80 || exit 1
 
-  # Filebrowser — cloud files
-  # Tags: https://hub.docker.com/r/filebrowser/filebrowser/tags
+  # FileBrowser Quantum — cloud files
+  # No login of its own: Authelia (forward-auth) provides the user, see configurations/filebrowser
   filebrowser:
     <<: *service-defaults
-    image: filebrowser/filebrowser:v2.63.23-s6
+    build:
+      context: .
+      dockerfile: build/Dockerfile-filebrowser
+    image: filebrowser:custom
+    pull_policy: build # Always rebuild on `up`, so config files copied into the image are never stale
     container_name: filebrowser
+    # Runs as an unprivileged user (uid 1000) and needs no capability at all
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       TZ: ${TIMEZONE}
-      FB_PASSWORD: ${FILEBROWSER_PASSWORD_HASHED}
-      FB_USERNAME: ${FILEBROWSER_USERNAME}
-      FB_DATABASE: /database/filebrowser.db
     volumes:
       - files_filebrowser_volume:/srv
-      - database_filebrowser_volume:/database
+      - database_filebrowser_volume:/home/filebrowser/data
     networks:
       - cloud_network
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.filebrowser.rule=Host(`${CLOUD_DOMAIN}`)"
+      - "traefik.http.routers.filebrowser.middlewares=authelia@file"
 
   # Davis — CalDAV / CardDAV / WebDAV server
   # Tags: https://github.com/tchapi/davis/pkgs/container/davis-standalone

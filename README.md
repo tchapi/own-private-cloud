@@ -5,7 +5,7 @@
 Services :
 
   - Authelia — an Apache 2.0 OIDC provider
-  - Filebrowser — An Apache 2.0 simple web files browser / uploader and sharing interface
+  - FileBrowser Quantum — An Apache 2.0 simple web files browser / uploader and sharing interface, behind Authelia
   - Passbolt — A free, open-source, extensible, OpenPGP-based password manager
   - Linkding — A MIT simple bookmarking service
   - Davis — A MIT WebDAV, CalDAV and CardDAV server, based on sabre/dav
@@ -63,6 +63,10 @@ Services :
     docker-machine ssh default 'sudo mkdir /mnt/files && sudo mount /dev/sdc1 /mnt/files'
     docker-machine ssh default 'sudo mkdir /mnt/files/filebrowser /mnt/files/mails/data /mnt/files/mails/state /mnt/files/gitea /mnt/files/passbolt /mnt/files/webdav /mnt/files/linkding /mnt/files/outline'
 
+> FileBrowser Quantum runs as an unprivileged user (uid `1000`), which must own its two folders:
+>
+>     docker-machine ssh default 'sudo chown -R 1000:1000 /mnt/files/filebrowser /mnt/databases/filebrowser'
+
 ## Get environment variables to target the remote docker instance
 
     eval $(docker-machine env default)
@@ -115,6 +119,18 @@ And then build the images :
     docker compose up -d
 
 🎉
+
+## Files (FileBrowser Quantum)
+
+There is no login / password in FileBrowser itself: Traefik sends every request to Authelia first (forward-auth), and FileBrowser trusts the `Remote-User` / `Remote-Groups` headers it gets back.
+
+There is a single user, `MAIL_PRINCIPAL_USER`: Authelia denies everybody else on `CLOUD_DOMAIN` (`access_control` in `configurations/authelia/configuration.yml.template`). Its FileBrowser account is created on the first visit, and it is **not** an admin there, so there are no admin settings and no other account can be created. To change an admin setting, temporarily add `adminGroup: admins` under `proxy` in `configurations/filebrowser/config.yaml.template` and rebuild.
+
+> [!WARNING]
+>
+> FileBrowser trusts these headers blindly: never publish a port for this container nor attach it to another network than `cloud_network`.
+
+Share links (`/public/...`) are the only part reachable without logging in, and only for reading (`GET` / `HEAD`): a `bypass` rule in `configurations/authelia/configuration.yml.template` lets them through. Anonymous visitors can open and download a share, not upload to it or change it. Remove the rule to put share links behind Authelia too.
 
 ## Create the Passbolt admin user
 
