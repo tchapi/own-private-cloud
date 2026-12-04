@@ -124,13 +124,13 @@ And then build the images :
 
 There is no login / password in FileBrowser itself: Traefik sends every request to Authelia first (forward-auth), and FileBrowser trusts the `Remote-User` / `Remote-Groups` headers it gets back.
 
-There is a single user, `MAIL_PRINCIPAL_USER`: Authelia denies everybody else on `CLOUD_DOMAIN` (`access_control` in `configurations/authelia/configuration.yml.template`). Its FileBrowser account is created on the first visit, and it is **not** an admin there, so no other account can be created — everything is set in `configurations/filebrowser/config.yaml.template`.
+There is a single user, `MAIL_PRINCIPAL_USER`: Authelia denies everybody else on `CLOUD_DOMAIN` (`access_control` in `configurations/authelia/configuration.yml.template`). Its FileBrowser account is created on the first visit, and it is **not** an admin there, so there are no admin settings and no other account can be created. To change an admin setting, temporarily add `adminGroup: admins` under `proxy` in `configurations/filebrowser/config.yaml.template` and rebuild.
 
 > [!WARNING]
 >
 > FileBrowser trusts these headers blindly: never publish a port for this container nor attach it to another network than `cloud_network`.
 
-Share links (`/public/...`) are the only part reachable without logging in: a `bypass` rule in `configurations/authelia/configuration.yml.template` lets them through. Remove it to put them behind Authelia too.
+Share links (`/public/...`) are the only part reachable without logging in, and only for reading (`GET` / `HEAD`): a `bypass` rule in `configurations/authelia/configuration.yml.template` lets them through. Anonymous visitors can open and download a share, not upload to it or change it. Remove the rule to put share links behind Authelia too.
 
 ## Create the Passbolt admin user
 

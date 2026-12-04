@@ -5,6 +5,8 @@
 
 server:
   disableUpdateCheck: true # No outbound calls
+  # The preview cache lives in the container (system disk, not the block storage): cap it
+  cacheDirMaxSizeMB: 2048
   sources:
     - path: /srv
       name: Files
@@ -29,7 +31,8 @@ auth:
       enabled: true
       header: Remote-User
       groupsClaim: Remote-Groups # Header name, despite the option name
-      # No adminGroup on purpose: nobody is admin, so there is no user management at all.
+      # No adminGroup on purpose: nobody is admin, so there are no admin settings and no user can be created.
+      # (Add "adminGroup: admins" temporarily to get the admin settings pages back.)
       # Authelia only lets the main user through (see its access_control), this is a second lock.
       userGroups:
         - admins
@@ -50,5 +53,5 @@ http:
 userDefaults:
   account:
     permissions:
-      share: true # Share links (/public/...) are the only part reachable without Authelia
+      share: true # Share links (/public/...) are the only part reachable without Authelia, read-only
       api: false  # No long-lived API tokens
