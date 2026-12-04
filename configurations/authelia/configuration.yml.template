@@ -36,6 +36,17 @@ access_control:
       policy: one_factor
     - domain: $CLOUD_DOMAIN
       policy: deny
+    # Linkding: the API authenticates with its own tokens (browser extension, apps), no Authelia there
+    - domain: $BOOKMARKS_DOMAIN
+      resources:
+        - '^/api/'
+      policy: bypass
+    # Linkding creates an account for whoever gets through too: only the main user
+    - domain: $BOOKMARKS_DOMAIN
+      subject: 'user:$MAIL_PRINCIPAL_USER'
+      policy: one_factor
+    - domain: $BOOKMARKS_DOMAIN
+      policy: deny
 
 session:
   secret: $OIDC_SESSION_SECRET

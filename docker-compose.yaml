@@ -282,6 +282,11 @@ services:
     container_name: linkding
     environment:
       TZ: ${TIMEZONE}
+      # No login of its own: Authelia (forward-auth) provides the user, which must be named like the Linkding one.
+      # The header is trusted blindly: never publish a port nor attach another network than bookmarks_network.
+      LD_ENABLE_AUTH_PROXY: "True"
+      LD_AUTH_PROXY_USERNAME_HEADER: HTTP_REMOTE_USER
+      LD_AUTH_PROXY_LOGOUT_URL: https://${AUTH_DOMAIN}/logout
     volumes:
       - files_linkding_volume:/etc/linkding/data
     networks:
@@ -289,9 +294,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.linkding.rule=Host(`${BOOKMARKS_DOMAIN}`)"
+      # /api/ (browser extension, apps: token authentication) is let through by Authelia itself, see its access_control
+      - "traefik.http.routers.linkding.middlewares=authelia@file"
     healthcheck:
       <<: *healthcheck-defaults
-      test: curl --fail http://localhost:9090/login/ || exit 1
+      test: curl --fail http://localhost:9090/health || exit 1
 
   # docker-mailserver — SMTP / IMAP
   # Bound on a specific IP so that the reverse DNS is unique

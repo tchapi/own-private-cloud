@@ -154,6 +154,8 @@ When that is done, you can remove the login / password form altogether by uncomm
 
     ./scripts/linkding/init-user.sh
 
+Linkding has no login of its own: Authelia sits in front (forward-auth) and Linkding trusts the `Remote-User` header, so `LINKDING_USER` must be the Authelia login (`MAIL_PRINCIPAL_USER`) — any other name would get a new, empty account. Only `/api/` (browser extension, apps, with their token) skips Authelia.
+
 ## Copy the custom template files for Gitea
 
 These files resides in `configurations/gitea`; copy the `public` and `templates` folders to `/mnt/files/gitea/gitea/.` before provisionning the container, or restart it after doing it.
