@@ -140,6 +140,16 @@ Share links (`/public/...`) are the only part reachable without logging in, and 
 
     ./scripts/gitea/init-admin-user.sh
 
+## Login to Gitea with Authelia (OIDC)
+
+Once the Gitea admin user exists, declare Authelia as an authentication source (_once_):
+
+    ./scripts/gitea/init-oidc.sh
+
+The login page then offers "Sign in with authelia". No Gitea account is created from it: the first time, Gitea asks to link the Authelia identity to an existing account (enter its login / password once).
+
+When that is done, you can remove the login / password form altogether by uncommenting `GITEA__service__ENABLE_PASSWORD_SIGNIN_FORM` in `docker-compose.yaml`. Git over SSH and over HTTPS (with a token) are not affected.
+
 ## Create the Linkding single user
 
     ./scripts/linkding/init-user.sh

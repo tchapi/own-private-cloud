@@ -418,6 +418,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      authelia:
+        condition: service_started # Only needed at login time
     environment:
       TZ: ${TIMEZONE}
       USER_UID: 2022
@@ -440,6 +442,12 @@ services:
       GITEA__openid__ENABLE_OPENID_SIGNIN: "false"
       GITEA__openid__ENABLE_OPENID_SIGNUP: "false"
       GITEA__service__DISABLE_REGISTRATION: "true"
+      # Login with Authelia (OIDC) — the source itself is created by scripts/gitea/init-oidc.sh.
+      # No account is ever created from it: the first login asks to link an existing Gitea account.
+      GITEA__oauth2_client__ENABLE_AUTO_REGISTRATION: "false"
+      GITEA__oauth2_client__ACCOUNT_LINKING: login
+      # Once your account is linked, uncomment to remove the login / password form (Authelia only)
+      GITEA__service__ENABLE_PASSWORD_SIGNIN_FORM: "false"
       GITEA__service__ENABLE_TIMETRACKING: "false"
       GITEA__service__NO_REPLY_ADDRESS: noreply.git
       GITEA__service.explore__REQUIRE_SIGNIN_VIEW: "true"
