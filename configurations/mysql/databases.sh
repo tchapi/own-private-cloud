@@ -1,6 +1,6 @@
 #!/bin/bash
 
-mysql -uroot -p"${MYSQL_ROOT_PASSWORD}" <<- EOSQL
+mariadb -uroot -p"${MYSQL_ROOT_PASSWORD}" <<- EOSQL
 
       -- Passbolt
       CREATE DATABASE IF NOT EXISTS \`${PASSBOLT_DATABASE}\`;

@@ -1,5 +1,5 @@
 # https://hub.docker.com/r/gtstef/filebrowser/tags
-FROM gtstef/filebrowser:2.1.0-stable
+FROM gtstef/filebrowser:2.1.1-stable
 
 LABEL maintainer="tchap@tchap.me"
 
