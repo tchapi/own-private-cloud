@@ -8,6 +8,7 @@ Services :
   - FileBrowser Quantum — An Apache 2.0 simple web files browser / uploader and sharing interface, behind Authelia
   - Passbolt — A free, open-source, extensible, OpenPGP-based password manager
   - Linkding — A MIT simple bookmarking service
+  - Photo gallery — a read-only viewer for the photos kept in an S3 bucket, behind Authelia
   - Davis — A MIT WebDAV, CalDAV and CardDAV server, based on sabre/dav
   - kvtiles — An open-source map tiles server in Go, Apache 2.0 License
   - Docker Mailserver — a MIT fullstack mail server
@@ -61,11 +62,15 @@ Services :
     docker-machine ssh default 'sudo fdisk /dev/sdc # n, p, w'
     docker-machine ssh default 'sudo mkfs.ext4 /dev/sdc1'
     docker-machine ssh default 'sudo mkdir /mnt/files && sudo mount /dev/sdc1 /mnt/files'
-    docker-machine ssh default 'sudo mkdir /mnt/files/filebrowser /mnt/files/mails/data /mnt/files/mails/state /mnt/files/gitea /mnt/files/passbolt /mnt/files/webdav /mnt/files/linkding /mnt/files/outline'
+    docker-machine ssh default 'sudo mkdir /mnt/files/filebrowser /mnt/files/mails/data /mnt/files/mails/state /mnt/files/gitea /mnt/files/passbolt /mnt/files/webdav /mnt/files/linkding /mnt/files/outline /mnt/files/photos'
 
 > FileBrowser Quantum runs as an unprivileged user (uid `1000`), which must own its two folders:
 >
 >     docker-machine ssh default 'sudo chown -R 1000:1000 /mnt/files/filebrowser /mnt/databases/filebrowser'
+>
+> So does the photo gallery, for its one folder:
+>
+>     docker-machine ssh default 'sudo chown -R 1000:1000 /mnt/files/photos'
 
 ## Get environment variables to target the remote docker instance
 
@@ -149,6 +154,12 @@ Once the Gitea admin user exists, declare Authelia as an authentication source (
 The login page then offers "Sign in with authelia". No Gitea account is created from it: the first time, Gitea asks to link the Authelia identity to an existing account (enter its login / password once).
 
 When that is done, you can remove the login / password form altogether by uncommenting `GITEA__service__ENABLE_PASSWORD_SIGNIN_FORM` in `docker-compose.yaml`. Git over SSH and over HTTPS (with a token) are not affected.
+
+## The photo gallery
+
+The gallery is a separate project, which publishes its image on `ghcr.io` each time its main branch passes its tests; this compose file only pulls it (`ghcr.io/tchapi/photo-gallery:latest`, a public image).
+
+Its bucket and read-only keys go in `.env` (`PHOTOS_S3_*`). It has no login of its own: Authelia sits in front, and only lets `MAIL_PRINCIPAL_USER` in. `/mnt/files/photos` holds its index and thumbnails (a few GB for tens of thousands of photos), all rebuilt from the bucket on a first start, which reads every photo once and takes hours. The one thing the bucket cannot give back is the places given to albums by hand: export them from the app's settings (•••) to keep a copy, and import them the same way.
 
 ## Create the Linkding single user
 
