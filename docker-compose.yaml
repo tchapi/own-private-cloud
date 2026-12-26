@@ -318,14 +318,17 @@ services:
       # Keys of a user that can only read the bucket: the app never writes to it
       S3_ACCESS_KEY: ${PHOTOS_S3_ACCESS_KEY}
       S3_SECRET_KEY: ${PHOTOS_S3_SECRET_KEY}
+      # The search by content ("dog on a beach"): the companion below describes each photo once
+      SEARCH_URL: http://photos-search:8000
       # No APP_PASSWORD: the app has no login of its own, Authelia (forward-auth) is in front.
-      # Never publish a port nor attach another network than photos_network.
+      # Never publish a port nor attach another network than photos_network (and the search's own).
     volumes:
       # The index, the thumbnails and a cache of previews. All of it is rebuilt from the bucket,
       # except the places given to albums by hand (export them from the app's settings).
       - files_photos_volume:/data
     networks:
       - photos_network
+      - photos_search_network
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.photos.rule=Host(`${PHOTOS_DOMAIN}`)"
@@ -334,6 +337,21 @@ services:
     healthcheck:
       <<: *healthcheck-defaults
       test: curl --fail http://localhost:8080/healthz || exit 1
+
+  # The gallery's search by content: an image-and-text model that turns a thumbnail, or a few
+  # words, into a vector. It keeps no data and has no access control: only the gallery reaches
+  # it, on a network with no way out.
+  photos-search:
+    <<: *service-defaults
+    image: ghcr.io/tchapi/photo-gallery-search:latest
+    pull_policy: always
+    container_name: photos-search
+    # The first pass over the library uses all it is given for an hour or more: it is kept
+    # from starving the rest. The model takes about 750 MB.
+    cpus: 1.5
+    mem_limit: 1200m
+    networks:
+      - photos_search_network
 
   # docker-mailserver — SMTP / IMAP
   # Bound on a specific IP so that the reverse DNS is unique
@@ -572,6 +590,8 @@ networks:
   dav_network: ~
   bookmarks_network: ~
   photos_network: ~
+  photos_search_network:
+    internal: true
   # The subnet is forced so the iptables rule can match it and make the
   # outgoing packets go through a specific IP (https://stackoverflow.com/a/46493740/1741150)
   mail_network:

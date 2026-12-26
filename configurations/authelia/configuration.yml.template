@@ -51,7 +51,7 @@ access_control:
     # home screen, and a login page in their place gives a blank icon. They hold nothing private.
     - domain: $PHOTOS_DOMAIN
       resources:
-        - '^/(manifest[.]webmanifest|icon[.]svg|icon-512[.]png|apple-touch-icon[.]png)'
+        - '^/(manifest[.]webmanifest|icon[.]svg|icon-(192|512)[.]png|apple-touch-icon[.]png)'
       methods:
         - GET
         - HEAD

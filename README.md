@@ -161,6 +161,8 @@ The gallery is a separate project, which publishes its image on `ghcr.io` each t
 
 Its bucket and read-only keys go in `.env` (`PHOTOS_S3_*`). It has no login of its own: Authelia sits in front, and only lets `MAIL_PRINCIPAL_USER` in. `/mnt/files/photos` holds its index and thumbnails (a few GB for tens of thousands of photos), all rebuilt from the bucket on a first start, which reads every photo once and takes hours. The one thing the bucket cannot give back is the places given to albums by hand: export them from the app's settings (•••) to keep a copy, and import them the same way.
 
+Its search by content ("dog on a beach") is a second container, `photos-search`, which holds an image-and-text model (about 750 MB of memory) and describes each photo once from its thumbnail: an hour or more of work on the first start, capped at a core and a half. Nothing leaves the server. Remove the service and the `SEARCH_URL` line to do without it.
+
 ## Create the Linkding single user
 
     ./scripts/linkding/init-user.sh
