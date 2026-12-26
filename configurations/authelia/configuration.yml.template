@@ -47,6 +47,21 @@ access_control:
       policy: one_factor
     - domain: $BOOKMARKS_DOMAIN
       policy: deny
+    # Photo gallery: its icons and manifest are what a phone fetches to install the app on its
+    # home screen, and a login page in their place gives a blank icon. They hold nothing private.
+    - domain: $PHOTOS_DOMAIN
+      resources:
+        - '^/(manifest[.]webmanifest|icon[.]svg|icon-512[.]png|apple-touch-icon[.]png)'
+      methods:
+        - GET
+        - HEAD
+      policy: bypass
+    # The gallery has no login of its own, and no notion of users: only the main user
+    - domain: $PHOTOS_DOMAIN
+      subject: 'user:$MAIL_PRINCIPAL_USER'
+      policy: one_factor
+    - domain: $PHOTOS_DOMAIN
+      policy: deny
 
 session:
   secret: $OIDC_SESSION_SECRET

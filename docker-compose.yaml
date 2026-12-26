@@ -45,6 +45,7 @@ services:
       cloud_network:
       dav_network:
       bookmarks_network:
+      photos_network:
       maps_network:
       mail_network:
         ipv4_address: 10.100.0.2 # Fixed, so the webmail can trust it to set Remote-User
@@ -300,6 +301,40 @@ services:
       <<: *healthcheck-defaults
       test: curl --fail http://localhost:9090/health || exit 1
 
+  # Photo gallery — a read-only viewer for the photos kept in an S3 bucket
+  # Built and published by its own repository; the image is public
+  photos:
+    <<: *service-defaults
+    image: ghcr.io/tchapi/photo-gallery:latest
+    pull_policy: always # ":latest" follows the main branch of the app
+    container_name: photos
+    environment:
+      TZ: ${TIMEZONE} # the videos of a phone carry their time in UTC: shown in this zone
+      TITLE: Photos
+      PHONE_ALBUM_NAME: ${PHOTOS_PHONE_ALBUM_NAME:-Phone photos} # how the phone photos of each year are called
+      S3_ENDPOINT: ${PHOTOS_S3_ENDPOINT}
+      S3_REGION: ${PHOTOS_S3_REGION}
+      S3_BUCKET: ${PHOTOS_S3_BUCKET}
+      # Keys of a user that can only read the bucket: the app never writes to it
+      S3_ACCESS_KEY: ${PHOTOS_S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${PHOTOS_S3_SECRET_KEY}
+      # No APP_PASSWORD: the app has no login of its own, Authelia (forward-auth) is in front.
+      # Never publish a port nor attach another network than photos_network.
+    volumes:
+      # The index, the thumbnails and a cache of previews. All of it is rebuilt from the bucket,
+      # except the places given to albums by hand (export them from the app's settings).
+      - files_photos_volume:/data
+    networks:
+      - photos_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.photos.rule=Host(`${PHOTOS_DOMAIN}`)"
+      # The icons and the manifest (what a phone fetches to install the app) are let through by Authelia itself, see its access_control
+      - "traefik.http.routers.photos.middlewares=authelia@file"
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: curl --fail http://localhost:8080/healthz || exit 1
+
   # docker-mailserver — SMTP / IMAP
   # Bound on a specific IP so that the reverse DNS is unique
   mailserver:
@@ -536,6 +571,7 @@ networks:
   cloud_network: ~
   dav_network: ~
   bookmarks_network: ~
+  photos_network: ~
   # The subnet is forced so the iptables rule can match it and make the
   # outgoing packets go through a specific IP (https://stackoverflow.com/a/46493740/1741150)
   mail_network:
@@ -570,6 +606,7 @@ volumes:
   files_filebrowser_volume:    { driver: local, driver_opts: { type: none, o: bind, device: /mnt/files/filebrowser } }
   files_webdav_volume:         { driver: local, driver_opts: { type: none, o: bind, device: /mnt/files/webdav } }
   files_linkding_volume:       { driver: local, driver_opts: { type: none, o: bind, device: /mnt/files/linkding } }
+  files_photos_volume:         { driver: local, driver_opts: { type: none, o: bind, device: /mnt/files/photos } }
   files_gitea_volume:          { driver: local, driver_opts: { type: none, o: bind, device: /mnt/files/gitea } }
   files_outline_volume:        { driver: local, driver_opts: { type: none, o: bind, device: /mnt/files/outline } }
   mails_data_volume:           { driver: local, driver_opts: { type: none, o: bind, device: /mnt/files/mails/data } }  # Mails
