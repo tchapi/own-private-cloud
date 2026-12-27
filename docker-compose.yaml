@@ -332,6 +332,9 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.photos.rule=Host(`${PHOTOS_DOMAIN}`)"
+      # The gallery is on two networks: Traefik must take its address on the one they share,
+      # not on the search's own, which it cannot reach (a gateway timeout otherwise)
+      - "traefik.docker.network=own-private-cloud_photos_network"
       # The icons and the manifest (what a phone fetches to install the app) are let through by Authelia itself, see its access_control
       - "traefik.http.routers.photos.middlewares=authelia@file"
     healthcheck:
